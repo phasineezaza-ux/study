@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7f4" />
+    <meta
+      name="description"
+      content="ตรวจสอบความก้าวหน้าการเรียนหลักสูตรวิทยาการคอมพิวเตอร์จากข้อมูลรายวิชาและ Transcript"
+    />
+    <title>ตรวจสอบหลักสูตร | CS Study Plan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <!-- 1. หน้าเข้าสู่ระบบ (Login Screen) -->
+    <section class="login-screen" id="login-screen">
+      <div class="login-card">
+        <a class="brand login-brand" href="#" aria-label="CS Study Plan">
+          <span class="brand-mark">CS</span>
+          <span class="brand-copy"><strong>studyplan</strong><small>ACADEMIC TRACKER</small></span>
+        </a>
+        <div class="login-illustration" aria-hidden="true">
+          <div class="login-paper"><span></span><span></span><span></span><i>✓</i></div>
+          <div class="login-sparkle">✳</div>
+        </div>
+        <div class="eyebrow">YOUR ACADEMIC JOURNEY</div>
+        <h1>ยินดีต้อนรับ</h1>
+        <p class="login-description">จัดระเบียบแผนการเรียนและตรวจสอบรายวิชาตามหลักสูตรวิทยาการคอมพิวเตอร์ (หลักสูตรปี 2565)</p>
+
+        <div class="login-form">
+          <label class="input-group">
+            <span>รหัสนิสิต / ชื่อผู้ใช้</span>
+            <input type="text" id="login-username" value="6621650388" placeholder="กรอกรหัสนิสิต หรือ admin" />
+          </label>
+          <label class="input-group">
+            <span>รหัสผ่าน</span>
+            <input type="password" id="login-password" value="••••••••" placeholder="กรอกรหัสผ่าน" />
+          </label>
+        </div>
+
+        <div class="login-actions-grid">
+          <button class="button button-primary login-button" id="login-student-btn">เข้าสู่ระบบ (นิสิต) <span>→</span></button>
+          <button class="button button-outline login-button" id="login-admin-btn">เข้าสู่ระบบ (Admin) <span>⚙</span></button>
+        </div>
+
+        <p class="login-disclaimer">เลือกเข้าสู่ระบบฝั่ง <strong>นิสิต</strong> เพื่ออัปโหลดไฟล์และชำระเงิน หรือฝั่ง <strong>Admin</strong> เพื่อตรวจสอบสลิปและอนุมัติปลดล็อกลายน้ำ</p>
+      </div>
+    </section>
+
+    <!-- 2. หน้าหลัก (App Shell) -->
+    <div class="app-shell" id="app-shell" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="CS Study Plan หน้าหลัก">
+          <span class="brand-mark">CS</span>
+          <span class="brand-copy"><strong>studyplan</strong><small>ACADEMIC TRACKER</small></span>
+        </a>
+
+        <div class="sidebar-label">เมนูหลัก</div>
+        <nav class="side-nav" aria-label="เมนูหลัก">
+          <a class="nav-link active" href="#overview" data-view="student"><span class="nav-icon">▦</span> ภาพรวม & อัปโหลด</a>
+          <a class="nav-link" href="#curriculum" data-view="student"><span class="nav-icon">▤</span> ตารางเช็คหลักสูตร-65</a>
+          <a class="nav-link" href="#unmatched" data-view="student"><span class="nav-icon">⌕</span> จัดหมวดรายวิชา</a>
+          <button class="nav-link nav-btn" id="nav-payment-btn"><span class="nav-icon">💳</span> ชำระเงินปลดล็อก <span class="badge-mini" id="sidebar-pay-badge">ยังไม่จ่าย</span></button>
+          <button class="nav-link nav-btn" id="nav-admin-btn"><span class="nav-icon">🛡</span> ระบบแอดมิน (Admin) <span class="badge-mini warn" id="sidebar-admin-badge" hidden>1</span></button>
+        </nav>
+
+        <div class="sidebar-label course-label">หลักสูตรของฉัน</div>
+        <div class="program-card">
+          <span class="program-dot"></span>
+          <div><strong>วิทยาการคอมพิวเตอร์</strong><small>หลักสูตรปี 2565 · รหัส 65–69</small></div>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="privacy-note"><span>◈</span><div><strong>ประมวลผลปลอดภัย</strong><small>ตรวจสอบรายวิชาอัตโนมัติ</small></div></div>
+          <div class="profile">
+            <span class="avatar" id="sidebar-avatar">P</span>
+            <div><strong id="sidebar-user-name">Phasinee Petchan</strong><small id="sidebar-user-role">นิสิต · 6621650388</small></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumb">หลักสูตรของฉัน <span>/</span> <strong id="topbar-title">ตรวจสอบรายวิชาหลักสูตร-65</strong></div>
+          <div class="topbar-actions">
+            <div class="role-switcher">
+              <button class="role-pill active" id="switch-student-view">มุมมองนิสิต</button>
+              <button class="role-pill" id="switch-admin-view">มุมมอง Admin</button>
+            </div>
+            <button class="logout-button" id="logout-button">ออกจากระบบ</button>
+            <button class="icon-button" id="help-button" aria-label="ข้อมูลการใช้งาน">?</button>
+          </div>
+        </header>
+
+        <!-- ==================== มุมมองนิสิต (STUDENT VIEW) ==================== -->
+        <div id="student-view">
+          <section class="transcript-upload-screen" id="transcript-upload-screen">
+            <div class="transcript-upload-card">
+              <span class="upload-start-icon" aria-hidden="true">↑</span>
+              <div class="eyebrow">GET STARTED · TRANSCRIPT PDF</div>
+              <h1>เริ่มต้นตรวจสอบหลักสูตร</h1>
+              <p>อัปโหลดไฟล์ Transcript PDF เพื่อให้ระบบอ่านผลการเรียนและสร้างตารางตรวจสอบรายวิชาของคุณ</p>
+              <label class="button button-primary upload-start-button">
+                ↑ เลือกไฟล์ Transcript PDF
+                <input type="file" id="onboarding-pdf-input" accept="application/pdf,.pdf" hidden />
+              </label>
+              <div id="onboarding-upload-feedback" class="upload-feedback" aria-live="polite"></div>
+              <small>รองรับ PDF ที่มีข้อความ · ระบบประมวลผลไฟล์ภายในเบราว์เซอร์</small>
+            </div>
+          </section>
+
+          <div id="student-dashboard" hidden>
+          <section class="page-heading">
+            <div>
+              <div class="eyebrow">CURRICULUM CHECKLIST <span>·</span> 2565</div>
+              <h1>เช็ครายวิชาหลักสูตร-65 <span class="wave">✳</span></h1>
+              <p>อัปโหลดไฟล์ Transcript (.pdf) เพื่อสร้างตารางตรวจสอบรายวิชาและสั่งพิมพ์เอกสาร</p>
+            </div>
+            <div class="heading-actions">
+              <button class="button button-light" id="upload-open"><span class="upload-icon">↑</span> อัปโหลด Transcript PDF</button>
+              <button class="button button-pay" id="open-payment-modal">💳 ชำระเงินเพื่อปลดล็อกปริ้น</button>
+              <button class="button button-primary" id="print-button">🖨 สั่งพิมพ์ / Save PDF</button>
+            </div>
+          </section>
+
+          <!-- แถบสถานะการชำระเงินและลายน้ำ -->
+          <div class="payment-banner unpaid" id="payment-status-banner">
+            <div class="banner-left">
+              <span class="banner-icon" id="banner-icon">🔒</span>
+              <div>
+                <strong id="banner-title">โหมดตัวอย่างเอกสาร (ติดลายน้ำ) — ยังไม่สามารถสั่งพิมพ์ได้</strong>
+                <p id="banner-desc">กรุณาสแกนชำระค่าบริการ 29 บาท และรอ Admin อนุมัติ เพื่อลบลายน้ำและปลดล็อกปุ่มพิมพ์เอกสาร</p>
+              </div>
+            </div>
+            <button class="button button-primary banner-cta" id="banner-action-btn">สแกนชำระเงินทันที →</button>
+          </div>
+
+          <!-- กล่องอัปโหลดด่วน (Quick Upload Dropzone) -->
+          <section class="quick-upload-bar" id="quick-drop-area">
+            <div class="quick-upload-info">
+              <span class="quick-icon">📄</span>
+              <div>
+                <strong>อัปโหลดไฟล์ Transcript (.PDF) เพื่อสร้างตารางเช็ครายวิชา</strong>
+                <small id="import-status">กำลังแสดงข้อมูลตัวอย่างของ Phasinee Petchan (6621650388) — ลากไฟล์ PDF มาวางที่นี่หรือกดเลือกไฟล์</small>
+              </div>
+            </div>
+            <label class="button button-outline upload-inline-label">
+              เลือกไฟล์ PDF
+              <input type="file" id="quick-pdf-input" accept="application/pdf,.pdf" hidden />
+            </label>
+          </section>
+
+          <section class="student-strip" aria-label="ข้อมูลนักศึกษา">
+            <div class="student-avatar">P</div>
+            <div class="student-name"><strong id="student-fullname">Phasinee Petchan</strong><span id="student-meta">รหัสนิสิต 6621650388 · วิทยาการคอมพิวเตอร์</span></div>
+            <div class="strip-divider"></div>
+            <div class="strip-info"><span>หลักสูตร</span><strong>วท.บ. วิทยาการคอมพิวเตอร์ (2565)</strong></div>
+            <div class="strip-info"><span>สถานะเอกสาร</span><strong id="doc-lock-status" class="status-unpaid">ติดลายน้ำ (ตัวอย่าง)</strong></div>
+          </section>
+
+          <section class="metrics" aria-label="สรุปความคืบหน้า">
+            <article class="metric-card progress-card">
+              <div class="metric-top"><span>หน่วยกิตใน Transcript</span><span class="metric-icon green">↗</span></div>
+              <div class="metric-value"><strong id="transcript-credits">122</strong><span>/ 124 หน่วยกิตขั้นต่ำ</span></div>
+              <div class="progress-track"><span id="credit-progress"></span></div>
+              <div class="metric-foot"><span id="transcript-credit-label">ยอดตาม Transcript</span><span id="progress-label">98% ของเกณฑ์ขั้นต่ำ</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>เกรดเฉลี่ยสะสม (GPAX)</span><span class="metric-icon purple">✳</span></div>
+              <div class="metric-value"><strong id="gpax-value">2.30</strong><span class="trend neutral">สะสม</span></div>
+              <div class="metric-foot"><span>ข้อมูลจาก Transcript</span><span class="subtle">อัปเดตล่าสุด</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>วิชาเฉพาะบังคับ</span><span class="metric-icon blue">▤</span></div>
+              <div class="metric-value"><strong id="mandatory-progress">—</strong><span>/ 58 หน่วยกิต</span></div>
+              <div class="metric-foot"><span>นับจากวิชาที่จับคู่หลักสูตรได้</span><a href="#curriculum">ดูตาราง <b>→</b></a></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>กำลังลงทะเบียน (เกรด N)</span><span class="metric-icon amber">◷</span></div>
+              <div class="metric-value"><strong id="in-progress-count">6</strong><span>รายวิชา</span></div>
+              <div class="metric-foot"><span>ภาคการศึกษาล่าสุด</span><span class="status-text">รอผลเกรด</span></div>
+            </article>
+          </section>
+
+          <section class="content-grid">
+            <!-- พื้นที่ตารางเช็ครายวิชา (มีลายน้ำครอบเมื่อยังไม่ชำระเงิน) -->
+            <div class="panel curriculum-panel watermarked" id="curriculum">
+              <div class="watermark-overlay" id="watermark-overlay" aria-hidden="true">
+                <div class="watermark-grid">
+                  <span>ตัวอย่างเอกสาร (PREVIEW) · ยังไม่ชำระเงิน</span>
+                  <span>ตัวอย่างเอกสาร (PREVIEW) · ยังไม่ชำระเงิน</span>
+                  <span>ตัวอย่างเอกสาร (PREVIEW) · ยังไม่ชำระเงิน</span>
+                  <span>ตัวอย่างเอกสาร (PREVIEW) · ยังไม่ชำระเงิน</span>
+                  <span>ตัวอย่างเอกสาร (PREVIEW) · ยังไม่ชำระเงิน</span>
+                  <span>ตัวอย่างเอกสาร (PREVIEW) · ยังไม่ชำระเงิน</span>
+                </div>
+              </div>
+
+              <div class="panel-heading">
+                <div>
+                  <div class="eyebrow">CURRICULUM CHECK · หลักสูตร-65</div>
+                  <h2>แบบตรวจสอบรายวิชาในหลักสูตร วท.บ. (วิทยาการคอมพิวเตอร์) ปี 2565</h2>
+                  <p>สำหรับนิสิต รหัส 65–69 · จำนวนหน่วยกิตรวมไม่น้อยกว่า 124 หน่วยกิต</p>
+                </div>
+                <div class="panel-btn-group">
+                  <button class="button button-light" id="export-button"><span>↓</span> CSV</button>
+                  <button class="button button-primary" id="table-print-btn">🖨 ปริ้นตาราง</button>
+                </div>
+              </div>
+
+              <div class="legend">
+                <span><i class="legend-dot done"></i> เกรดผ่าน</span>
+                <span><i class="legend-dot current"></i> กำลังเรียน (N)</span>
+                <span><i class="legend-dot missing"></i> ยังไม่ลงทะเบียน</span>
+                <span><i class="legend-dot review"></i> จัดหมวดเพิ่มด้านล่าง</span>
+              </div>
+
+              <div class="table-toolbar no-print">
+                <div class="search-box"><span>⌕</span><input id="course-search" type="search" placeholder="ค้นหารหัสวิชา หรือ ชื่อวิชา..." /></div>
+                <select id="group-filter" aria-label="กรองตามหมวดวิชา"><option value="">แสดงทุกหมวดวิชา</option></select>
+                <span class="result-count" id="result-count"></span>
+              </div>
+
+              <div id="curriculum-tables" class="curriculum-tables"></div>
+            </div>
+
+            <aside class="right-column no-print">
+              <article class="panel category-panel">
+                <div class="panel-heading compact"><div><div class="eyebrow">CREDIT SUMMARY</div><h2>สรุปหน่วยกิตตามหมวด</h2></div></div>
+                <p class="panel-caption">ตรวจสอบความครบถ้วนของหน่วยกิตขั้นต่ำแต่ละหมวด</p>
+                <div id="category-summary" class="category-list"></div>
+                <div class="summary-warning"><span>i</span><p>วิชาศึกษาทั่วไป วิชาเฉพาะเลือก และเลือกเสรี สามารถจัดหมวดได้จากตารางด้านล่าง</p></div>
+              </article>
+
+              <article class="panel import-panel">
+                <div class="import-icon">Auto</div>
+                <div>
+                  <h3>จัดหมวดวิชาอัตโนมัติ</h3>
+                  <p>ช่วยจัดกลุ่มวิชาศึกษาทั่วไป (01999..., 01355..., 01175...) และวิชาเลือกของภาควิชา (01418...) เบื้องต้น</p>
+                </div>
+                <button class="text-button" id="auto-categorize-btn">จัดหมวดให้อัตโนมัติ <span>→</span></button>
+              </article>
+            </aside>
+          </section>
+
+          <section class="panel unmatched-panel no-print" id="unmatched">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">NEEDS YOUR REVIEW</div>
+                <h2>จัดหมวดรายวิชาจาก Transcript</h2>
+                <p>กำหนดหมวดหมู่ให้รายวิชาเพื่อให้นำไปแสดงผลในตารางหลักสูตร-65 ด้านบน</p>
+              </div>
+              <span class="review-count" id="unmatched-count">0 รายการ</span>
+            </div>
+            <div class="unmatched-table-wrap">
+              <table class="data-table unmatched-table">
+                <thead><tr><th>รหัสวิชา</th><th>ชื่อวิชา</th><th>ภาคการศึกษา</th><th>เกรด</th><th>หน่วยกิต</th><th>จัดอยู่ในหมวด</th></tr></thead>
+                <tbody id="unmatched-body"></tbody>
+              </table>
+            </div>
+          </section>
+          </div>
+        </div>
+
+        <!-- ==================== มุมมองแอดมิน (ADMIN VIEW) ==================== -->
+        <div id="admin-view" hidden>
+          <section class="page-heading">
+            <div>
+              <div class="eyebrow">ADMIN CONSOLE <span>·</span> PAYMENT VERIFICATION</div>
+              <h1>จัดการอนุมัติการชำระเงิน <span class="wave">🛡</span></h1>
+              <p>ตรวจสอบหลักฐานการโอนเงินของนิสิต เพื่อปลดล็อกลายน้ำและอนุญาตให้สั่งพิมพ์เอกสารหลักสูตร-65</p>
+            </div>
+            <button class="button button-outline" id="back-to-student-btn">← กลับไปหน้าเอกสารนิสิต</button>
+          </section>
+
+          <div class="metrics">
+            <article class="metric-card">
+              <div class="metric-top"><span>รายการรอตรวจสอบ</span><span class="metric-icon amber">◷</span></div>
+              <div class="metric-value"><strong id="admin-pending-count">0</strong><span>รายการ</span></div>
+              <div class="metric-foot"><span>รอแอดมินกดอนุมัติ</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>อนุมัติแล้วทั้งหมด</span><span class="metric-icon green">✓</span></div>
+              <div class="metric-value"><strong id="admin-approved-count">2</strong><span>รายการ</span></div>
+              <div class="metric-foot"><span>ปลดล็อกลายน้ำสำเร็จ</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>ค่าบริการต่อฉบับ</span><span class="metric-icon blue">฿</span></div>
+              <div class="metric-value"><strong>29.00</strong><span>บาท</span></div>
+              <div class="metric-foot"><span>PromptPay QR Code</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>สถานะเซสชันปัจจุบัน</span><span class="metric-icon purple">✳</span></div>
+              <div class="metric-value"><strong id="admin-current-session-status" style="font-size:15px;">ยังไม่ชำระเงิน</strong></div>
+              <div class="metric-foot"><span>อัปเดตแบบเรียลไทม์</span></div>
+            </article>
+          </div>
+
+          <section class="panel" style="margin-top: 16px;">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">PAYMENT QUEUE</div>
+                <h2>รายการแจ้งชำระเงินจากนิสิต</h2>
+                <p>กดปุ่ม "อนุมัติการชำระเงิน" เพื่อให้ระบบลบลายน้ำออกจากเอกสารของนิสิตทันที</p>
+              </div>
+            </div>
+            <div class="unmatched-table-wrap" style="padding-bottom: 18px;">
+              <table class="data-table unmatched-table">
+                <thead>
+                  <tr>
+                    <th>รหัสรายการ</th>
+                    <th>ข้อมูลนิสิต</th>
+                    <th>ไฟล์เอกสาร</th>
+                    <th>ยอดชำระ / สลิป</th>
+                    <th>สถานะ</th>
+                    <th>การจัดการ (Admin)</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-payment-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <footer class="no-print">CS Study Plan <span>·</span> ระบบตรวจสอบรายวิชาตามหลักสูตร วท.บ. วิทยาการคอมพิวเตอร์ ปี 2565</footer>
+      </main>
+    </div>
+
+    <dialog id="print-preview-dialog" class="print-preview-dialog" aria-label="ตัวอย่างเอกสารก่อนพิมพ์">
+      <div class="print-preview-toolbar no-print">
+        <button type="button" class="button button-light" id="close-print-preview">← กลับ</button>
+        <div><strong>ตัวอย่างก่อนพิมพ์</strong><small>ตรวจสอบเอกสารด้านล่าง แล้วกดพิมพ์หรือบันทึกเป็น PDF</small></div>
+        <button type="button" class="button button-primary" id="preview-print-button">🖨 พิมพ์ / Save PDF</button>
+      </div>
+      <article class="print-preview-page">
+        <header class="print-preview-heading">
+          <div class="eyebrow">CURRICULUM CHECK · หลักสูตร-65</div>
+          <h1>แบบตรวจสอบรายวิชาในหลักสูตร วท.บ. (วิทยาการคอมพิวเตอร์) ปี 2565</h1>
+          <p>นิสิต <strong id="print-preview-student-name"></strong> · รหัสนิสิต <strong id="print-preview-student-id"></strong></p>
+        </header>
+        <div id="print-preview-tables" class="curriculum-tables print-preview-tables"></div>
+      </article>
+    </dialog>
+
+    <!-- Modal 1: อัปโหลดไฟล์ PDF -->
+    <dialog id="upload-dialog" class="modal-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="ปิด">×</button></form>
+      <div class="eyebrow">IMPORT TRANSCRIPT PDF</div>
+      <h2>นำเข้าไฟล์ Transcript (.pdf)</h2>
+      <p class="dialog-description">อัปโหลดไฟล์ใบรายงานผลการศึกษา (Transcript) ระบบจะดึงรหัสวิชา เกรด และหน่วยกิต ไปสร้างตารางเช็ครายวิชาหลักสูตร-65 อัตโนมัติ</p>
+      <div class="drop-area" id="drop-area">
+        <div class="drop-icon">↑</div>
+        <strong>ลากไฟล์ Transcript PDF มาวางที่นี่</strong>
+        <span>หรือคลิกเลือกไฟล์ด้านล่าง · รองรับ PDF ขนาดไม่เกิน 20 MB</span>
+      </div>
+      <div class="upload-options">
+        <label class="upload-option">
+          <span class="file-type-icon transcript-icon">PDF</span>
+          <span><strong>เลือกไฟล์ Transcript (.pdf)</strong><small>สร้างตารางเช็ครายวิชาตามหลักสูตร 2565</small></span>
+          <span class="choose-label">เลือกไฟล์</span>
+          <input type="file" accept="application/pdf,.pdf" data-kind="transcript" />
+        </label>
+      </div>
+      <div id="upload-feedback" class="upload-feedback" aria-live="polite"></div>
+    </dialog>
+
+    <!-- Modal 2: หน้าชำระเงินแบบสแกน QR Code -->
+    <dialog id="payment-dialog" class="modal-dialog payment-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="ปิด">×</button></form>
+      <div class="eyebrow">UNLOCK PRINT & REMOVE WATERMARK</div>
+      <h2>ชำระเงินเพื่อปลดล็อกการพิมพ์เอกสาร</h2>
+      <p class="dialog-description">สแกน QR Code ด้านล่างเพื่อชำระค่าบริการจัดทำเอกสารเช็คหลักสูตร-65 เมื่อแจ้งโอนแล้ว Admin จะตรวจสอบและอนุมัติให้ทันที</p>
+
+      <div class="qr-box">
+        <div class="qr-header">
+          <span class="thai-qr-badge">THAI QR PAYMENT</span>
+          <strong>พร้อมเพย์ (PromptPay)</strong>
+        </div>
+        <!-- SVG QR Code จำลองที่คมชัด -->
+        <div class="qr-code-frame">
+          <svg viewBox="0 0 120 120" width="160" height="160" aria-label="PromptPay QR Code">
+            <rect width="120" height="120" fill="#ffffff" />
+            <path d="M10,10 h30 v30 h-30 z M15,15 v20 h20 v-20 z M20,20 h10 v10 h-10 z" fill="#202b25" />
+            <path d="M80,10 h30 v30 h-30 z M85,15 v20 h20 v-20 z M90,20 h10 v10 h-10 z" fill="#202b25" />
+            <path d="M10,80 h30 v30 h-30 z M15,85 v20 h20 v-20 z M20,90 h10 v10 h-10 z" fill="#202b25" />
+            <rect x="48" y="12" width="6" height="6" fill="#202b25" />
+            <rect x="60" y="12" width="12" height="6" fill="#202b25" />
+            <rect x="48" y="24" width="12" height="6" fill="#202b25" />
+            <rect x="66" y="30" width="6" height="12" fill="#202b25" />
+            <rect x="12" y="48" width="12" height="6" fill="#202b25" />
+            <rect x="30" y="48" width="6" height="18" fill="#202b25" />
+            <rect x="12" y="60" width="12" height="12" fill="#202b25" />
+            <rect x="45" y="45" width="30" height="30" rx="4" fill="#edf5f0" />
+            <text x="60" y="63" font-size="10" font-weight="bold" text-anchor="middle" fill="#2f7958">฿29</text>
+            <rect x="82" y="48" width="12" height="6" fill="#202b25" />
+            <rect x="100" y="48" width="10" height="12" fill="#202b25" />
+            <rect x="82" y="62" width="18" height="6" fill="#202b25" />
+            <rect x="48" y="82" width="6" height="12" fill="#202b25" />
+            <rect x="60" y="88" width="12" height="6" fill="#202b25" />
+            <rect x="48" y="100" width="18" height="8" fill="#202b25" />
+            <rect x="78" y="82" width="12" height="12" fill="#202b25" />
+            <rect x="96" y="82" width="14" height="6" fill="#202b25" />
+            <rect x="84" y="100" width="26" height="10" fill="#202b25" />
+          </svg>
+        </div>
+        <div class="qr-amount">ยอดชำระ <strong>29.00 บาท</strong></div>
+        <div class="qr-account">ชื่อบัญชี: ระบบตรวจสอบหลักสูตร CS-65</div>
+      </div>
+
+      <div class="slip-upload-section">
+        <label class="slip-label">
+          <span>แนบสลิปการโอนเงิน (หรือกดยืนยันแจ้งชำระเงินเพื่อทดสอบ)</span>
+          <input type="file" id="slip-file-input" accept="image/*,.pdf" />
+        </label>
+        <div id="slip-filename" class="slip-filename">ยังไม่ได้เลือกไฟล์สลิป (สามารถกดแจ้งชำระเงินได้เลย)</div>
+      </div>
+
+      <div class="modal-footer-actions">
+        <button type="button" class="button button-primary full-width" id="submit-payment-btn">✓ ยืนยันการโอนเงิน (ส่งให้ Admin อนุมัติ)</button>
+      </div>
+    </dialog>
+
+    <!-- Modal 3: แจ้งเตือนเมื่อกดปริ้นแต่ยังไม่จ่ายเงิน -->
+    <dialog id="locked-print-dialog" class="modal-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="ปิด">×</button></form>
+      <div class="eyebrow" style="color:#c38d43;">PRINT LOCKED · ติดลายน้ำ</div>
+      <h2>ยังไม่สามารถสั่งพิมพ์เอกสารได้</h2>
+      <p class="dialog-description">ขณะนี้เอกสารของคุณอยู่ในสถานะ <strong id="locked-reason-text">ยังไม่ชำระเงิน</strong> จึงมีลายน้ำคาดทับและปิดกั้นการสั่งพิมพ์</p>
+      <div class="modal-footer-actions" style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="button button-primary" id="locked-go-pay-btn">ไปหน้าชำระเงิน →</button>
+        <button type="button" class="button button-outline" id="locked-go-admin-btn">สลับไปหน้า Admin เพื่ออนุมัติ</button>
+      </div>
+    </dialog>
+
+    <!-- Modal 4: คู่มือการใช้งาน -->
+    <dialog id="help-dialog" class="modal-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="ปิด">×</button></form>
+      <div class="eyebrow">HOW IT WORKS</div>
+      <h2>ขั้นตอนการใช้งานระบบ</h2>
+      <p>1. <strong>เข้าสู่ระบบ</strong> เลือกเข้าใช้งานในฐานะนิสิต (หรือ Admin เพื่ออนุมัติรายการ)</p>
+      <p>2. <strong>อัปโหลดไฟล์ PDF</strong> นำเข้าไฟล์ Transcript ระบบจะจัดลงตารางหลักสูตร-65 โดยติดลายน้ำตัวอย่างไว้</p>
+      <p>3. <strong>สแกนชำระเงิน & รอ Admin อนุมัติ</strong> กดสแกนจ่ายเงินและแจ้งโอน จากนั้นสลับไปหน้า Admin แล้วกดปุ่ม <strong>อนุมัติ</strong> ลายน้ำจะหายไปและกดสั่งพิมพ์ได้ทันที</p>
+      <form method="dialog" style="margin-top:14px; text-align:right;"><button class="button button-primary">เข้าใจแล้ว</button></form>
+    </dialog>
+  </body>
+</html>
